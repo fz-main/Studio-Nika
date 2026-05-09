@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Nika — Beauty & Head Spa Praha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c9a96e;
+  --gold-light: #e8d5b0;
+  --gold-dark: #8a6d3b;
+  --rose: #d4a0a0;
+  --rose-dark: #9e6060;
+  --cream: #faf7f2;
+  --dark: #1a1512;
+  --dark2: #2a2118;
+  --mid: #5a4a3a;
+  --text: #3a2e24;
+  --white: #ffffff;
+  --bg: #0e0c0a;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--bg);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ═══════════════════════════════
+   CUSTOM CURSOR
+═══════════════════════════════ */
+.cursor {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s, opacity 0.3s;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,169,110,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: width 0.3s, height 0.3s, border-color 0.3s;
+}
+body:hover .cursor { opacity: 1; }
+a:hover ~ .cursor, button:hover ~ .cursor { transform: translate(-50%,-50%) scale(2); }
+
+/* ═══════════════════════════════
+   LOADER / INTRO ANIMATION
+═══════════════════════════════ */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--dark);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.loader-bg-lines {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 1px;
+}
+.loader-bg-lines span {
+  flex: 1;
+  background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.03), transparent);
+  animation: lineFlash 2s ease-in-out infinite;
+}
+.loader-bg-lines span:nth-child(odd) { animation-delay: 0.2s; }
+.loader-bg-lines span:nth-child(3n) { animation-delay: 0.4s; }
+@keyframes lineFlash {
+  0%,100% { opacity:0; }
+  50% { opacity:1; }
+}
+
+.loader-logo {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.loader-line-top, .loader-line-bottom {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  width: 0;
+  margin: 12px auto;
+  animation: lineExpand 0.8s ease-out 0.5s forwards;
+}
+@keyframes lineExpand {
+  to { width: 200px; }
+}
+
+.loader-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.8s ease-out 0.3s forwards;
+}
+.loader-sub {
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  color: rgba(201,169,110,0.6);
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeUp 0.8s ease-out 0.6s forwards;
+}
+@keyframes fadeUp {
+  to { opacity:1; transform:none; }
+}
+
+.loader-counter {
+  position: absolute;
+  bottom: 40px;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: rgba(201,169,110,0.4);
+}
+
+.loader-progress {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+  width: 0;
+  animation: progressBar 2.2s ease-in-out 0.2s forwards;
+}
+@keyframes progressBar {
+  to { width: 100%; }
+}
+
+.loader-reveal {
+  position: absolute;
+  inset: 0;
+  background: var(--dark);
+  transform-origin: top;
+  transform: scaleY(1);
+}
+
+/* Curtain close animation */
+#loader.hide {
+  animation: curtainUp 0.9s cubic-bezier(0.76,0,0.24,1) 0.2s forwards;
+}
+@keyframes curtainUp {
+  to { transform: translateY(-100%); }
+}
+
+/* ═══════════════════════════════
+   NAVIGATION
+═══════════════════════════════ */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 20px 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 0.4s, padding 0.4s;
+}
+nav.scrolled {
+  background: rgba(14,12,10,0.9);
+  backdrop-filter: blur(20px);
+  padding: 14px 5%;
+  border-bottom: 1px solid rgba(201,169,110,0.1);
+}
+
+.nav-logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: 2.5rem;
+  list-style: none;
+  align-items: center;
+}
+.nav-links a {
+  color: rgba(250,247,242,0.7);
+  text-decoration: none;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content:'';
+  position: absolute;
+  bottom: -4px; left: 0; right: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform 0.3s;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { transform: scaleX(1); }
+
+.lang-switcher {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+}
+.lang-btn {
+  background: none;
+  border: none;
+  color: rgba(250,247,242,0.4);
+  font-family: 'Jost', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  cursor: none;
+  transition: color 0.3s;
+  padding: 2px 0;
+}
+.lang-btn.active, .lang-btn:hover { color: var(--gold); }
+
+.nav-book-btn {
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  color: var(--dark);
+  border: none;
+  padding: 10px 22px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.nav-book-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: none;
+  padding: 5px;
+}
+.hamburger span {
+  display: block;
+  width: 24px; height: 1px;
+  background: var(--gold);
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+/* ═══════════════════════════════
+   HERO
+═══════════════════════════════ */
+#hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(201,169,110,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 20% 70%, rgba(212,160,160,0.05) 0%, transparent 50%),
+    linear-gradient(160deg, #1a1512 0%, #0e0c0a 50%, #120e0b 100%);
+}
+
+.hero-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  animation: particleFloat linear infinite;
+}
+@keyframes particleFloat {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(-20vh) scale(1); opacity: 0; }
+}
+
+.hero-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(201,169,110,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,169,110,0.04) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.hero-orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(201,169,110,0.12), transparent);
+  top: -100px; right: -100px;
+  animation-duration: 10s;
+}
+.hero-orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(212,160,160,0.08), transparent);
+  bottom: -50px; left: 5%;
+  animation-duration: 13s;
+  animation-delay: -4s;
+}
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(30px,-20px) scale(1.05); }
+  66% { transform: translate(-20px,15px) scale(0.95); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 5%;
+  max-width: 900px;
+}
+
+.hero-eyebrow {
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 3.2s forwards;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 300;
+  line-height: 0.95;
+  color: var(--cream);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: heroTitle 1.2s cubic-bezier(0.16,1,0.3,1) 3s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold);
+  display: block;
+}
+@keyframes heroTitle {
+  from { opacity:0; transform: translateY(40px) skewY(2deg); clip-path: inset(0 0 100% 0); }
+  to { opacity:1; transform: none; clip-path: inset(0 0 0% 0); }
+}
+
+.hero-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+  margin: 1.5rem 0;
+  opacity: 0;
+  animation: fadeUp 1s ease 3.4s forwards;
+}
+.hero-divider-line {
+  flex: 1;
+  max-width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.hero-divider-line:last-child {
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.hero-divider-diamond {
+  width: 6px; height: 6px;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+
+.hero-desc {
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: rgba(250,247,242,0.6);
+  letter-spacing: 0.05em;
+  max-width: 500px;
+  margin: 0 auto 2.5rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 3.5s forwards;
+}
+
+.hero-cta-group {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 1s ease 3.7s forwards;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold) 50%, var(--gold-light) 100%);
+  background-size: 200% 200%;
+  color: var(--dark);
+  border: none;
+  padding: 14px 36px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: none;
+  text-decoration: none;
+  display: inline-block;
+  transition: background-position 0.4s, transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 4px 20px rgba(201,169,110,0.3);
+}
+.btn-primary:hover {
+  background-position: 100% 100%;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(201,169,110,0.4);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--cream);
+  border: 1px solid rgba(201,169,110,0.4);
+  padding: 14px 36px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: none;
+  text-decoration: none;
+  display: inline-block;
+  transition: border-color 0.3s, color 0.3s, background 0.3s;
+}
+.btn-secondary:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(201,169,110,0.05);
+}
+
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeUp 1s ease 4s forwards;
+}
+.hero-scroll-hint span {
+  font-size: 0.55rem;
+  letter-spacing: 0.35em;
+  color: rgba(201,169,110,0.4);
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollLine 2s ease infinite;
+}
+@keyframes scrollLine {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ═══════════════════════════════
+   SECTION COMMONS
+═══════════════════════════════ */
+section { padding: 120px 5%; }
+
+.section-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.5em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--cream);
+  margin-bottom: 2rem;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity:1; transform:none; }
+
+/* ═══════════════════════════════
+   ABOUT / ABOUT STRIP
+═══════════════════════════════ */
+#about {
+  background: var(--dark2);
+  position: relative;
+  overflow: hidden;
+}
+
+.about-bg-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(6rem, 18vw, 18rem);
+  font-weight: 300;
+  color: rgba(201,169,110,0.03);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: 0.1em;
+}
+
+.about-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: center;
+  position: relative;
+}
+
+.about-visual {
+  position: relative;
+}
+.about-frame {
+  position: relative;
+  padding: 3px;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-light), var(--gold-dark));
+  background-size: 300% 300%;
+  animation: gradientShift 6s ease infinite;
+}
+@keyframes gradientShift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.about-img-placeholder {
+  width: 100%;
+  aspect-ratio: 4/5;
+  background: linear-gradient(160deg, #2a2118, #1a1512, #2a2118);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.about-img-placeholder::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 40%, rgba(201,169,110,0.12), transparent),
+    radial-gradient(ellipse 40% 60% at 30% 70%, rgba(212,160,160,0.06), transparent);
+}
+.about-img-icon {
+  font-size: 5rem;
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.about-badge {
+  position: absolute;
+  bottom: -20px; right: -20px;
+  width: 110px; height: 110px;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(201,169,110,0.3);
+}
+.about-badge-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1;
+}
+.about-badge-text {
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  color: var(--dark);
+  text-transform: uppercase;
+}
+
+.about-text p {
+  color: rgba(250,247,242,0.65);
+  font-size: 0.95rem;
+  line-height: 1.9;
+  margin-bottom: 1.5rem;
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid rgba(201,169,110,0.15);
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: var(--gold);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: rgba(250,247,242,0.4);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════
+   BENEFITS / ADVANTAGES
+═══════════════════════════════ */
+#benefits {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg) 0%, #12100e 100%);
+}
+
+.benefits-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.benefits-header {
+  text-align: center;
+  margin-bottom: 5rem;
+}
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.benefit-card {
+  position: relative;
+  padding: 3rem 2.5rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(201,169,110,0.08);
+  overflow: hidden;
+  transition: background 0.4s, border-color 0.4s, transform 0.4s;
+  cursor: none;
+}
+.benefit-card::before {
+  content:'';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201,169,110,0.05), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.benefit-card::after {
+  content:'';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  transform: scaleX(0);
+  transition: transform 0.4s;
+}
+.benefit-card:hover {
+  background: rgba(201,169,110,0.04);
+  border-color: rgba(201,169,110,0.2);
+  transform: translateY(-4px);
+}
+.benefit-card:hover::before { opacity: 1; }
+.benefit-card:hover::after { transform: scaleX(1); }
+
+.benefit-icon {
+  font-size: 2.2rem;
+  margin-bottom: 1.5rem;
+  display: block;
+  filter: grayscale(0.3);
+}
+.benefit-num {
+  position: absolute;
+  top: 2rem; right: 2rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3rem;
+  font-weight: 300;
+  color: rgba(201,169,110,0.08);
+  line-height: 1;
+}
+.benefit-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--cream);
+  margin-bottom: 0.8rem;
+}
+.benefit-desc {
+  font-size: 0.85rem;
+  color: rgba(250,247,242,0.5);
+  line-height: 1.8;
+}
+
+/* ═══════════════════════════════
+   SERVICES
+═══════════════════════════════ */
+#services {
+  background: var(--dark2);
+  position: relative;
+  overflow: hidden;
+}
+
+.services-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.services-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 4rem;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5px;
+}
+
+.service-card {
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  group: true;
+}
+
+.service-card-inner {
+  padding: 3.5rem 3rem;
+  background: rgba(255,255,255,0.015);
+  border: 1px solid rgba(201,169,110,0.06);
+  height: 100%;
+  transition: background 0.5s;
+  position: relative;
+  z-index: 1;
+}
+.service-card:hover .service-card-inner {
+  background: rgba(201,169,110,0.04);
+}
+
+.service-card-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,
+    rgba(201,169,110,0.06) 0%,
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.5s;
+  z-index: 0;
+}
+.service-card:hover .service-card-bg { opacity: 1; }
+
+.service-emoji { font-size: 2.5rem; margin-bottom: 1.5rem; display: block; }
+
+.service-price {
+  position: absolute;
+  top: 2.5rem; right: 2.5rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  color: var(--gold);
+  font-style: italic;
+}
+
+.service-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  color: var(--cream);
+  margin-bottom: 0.5rem;
+}
+
+.service-desc {
+  font-size: 0.85rem;
+  color: rgba(250,247,242,0.5);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.service-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.service-tag {
+  padding: 4px 12px;
+  border: 1px solid rgba(201,169,110,0.2);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: rgba(201,169,110,0.7);
+  text-transform: uppercase;
+  transition: border-color 0.3s, background 0.3s;
+}
+.service-card:hover .service-tag {
+  border-color: rgba(201,169,110,0.4);
+  background: rgba(201,169,110,0.05);
+}
+
+.service-arrow {
+  position: absolute;
+  bottom: 2.5rem; right: 2.5rem;
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,169,110,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: var(--gold);
+  transition: background 0.3s, border-color 0.3s, transform 0.3s;
+}
+.service-card:hover .service-arrow {
+  background: var(--gold);
+  color: var(--dark);
+  border-color: var(--gold);
+  transform: rotate(45deg);
+}
+
+/* ═══════════════════════════════
+   MARQUEE
+═══════════════════════════════ */
+.marquee-section {
+  padding: 40px 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(201,169,110,0.08);
+  border-bottom: 1px solid rgba(201,169,110,0.08);
+  background: rgba(201,169,110,0.02);
+}
+.marquee-track {
+  display: flex;
+  gap: 3rem;
+  animation: marquee 20s linear infinite;
+  white-space: nowrap;
+}
+.marquee-item {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-style: italic;
+  color: rgba(201,169,110,0.3);
+  flex-shrink: 0;
+}
+.marquee-dot {
+  color: var(--gold);
+  font-style: normal;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════
+   TESTIMONIALS / REVIEWS
+═══════════════════════════════ */
+#reviews {
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+}
+
+.reviews-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.reviews-header { text-align: center; margin-bottom: 4rem; }
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.review-card {
+  padding: 2.5rem;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(201,169,110,0.08);
+  position: relative;
+  transition: transform 0.4s, border-color 0.4s;
+}
+.review-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(201,169,110,0.2);
+}
+.review-quote {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 4rem;
+  color: rgba(201,169,110,0.15);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+.review-text {
+  font-size: 0.9rem;
+  color: rgba(250,247,242,0.65);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+.review-stars {
+  color: var(--gold);
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  margin-bottom: 1rem;
+}
+.review-author {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.review-platform {
+  font-size: 0.6rem;
+  color: rgba(250,247,242,0.3);
+  margin-top: 2px;
+}
+
+/* ═══════════════════════════════
+   BOOKING / CTA SECTION
+═══════════════════════════════ */
+#booking {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #1a1512, var(--dark), #1a1512);
+  text-align: center;
+}
+.booking-orb {
+  position: absolute;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(201,169,110,0.1), transparent 70%);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  filter: blur(40px);
+  animation: orbFloat 8s ease-in-out infinite;
+}
+.booking-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+  margin: 0 auto;
+}
+.booking-line {
+  width: 60px;
+  height: 1px;
+  background: var(--gold);
+  margin: 0 auto 2rem;
+}
+.booking-phone {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin: 1.5rem 0;
+  display: block;
+  text-decoration: none;
+  transition: opacity 0.3s;
+}
+.booking-phone:hover { opacity: 0.8; }
+.booking-email {
+  display: block;
+  color: rgba(250,247,242,0.5);
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  margin-bottom: 2.5rem;
+  transition: color 0.3s;
+}
+.booking-email:hover { color: var(--gold); }
+.booking-hours {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(201,169,110,0.1);
+}
+.booking-hour-item { text-align: center; }
+.booking-hour-day {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: rgba(250,247,242,0.4);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.booking-hour-time {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  color: var(--cream);
+}
+
+/* ═══════════════════════════════
+   MAP
+═══════════════════════════════ */
+#map-section {
+  padding: 0;
+  position: relative;
+}
+
+.map-header {
+  padding: 80px 5% 60px;
+  background: var(--dark2);
+  text-align: center;
+}
+
+.map-wrapper {
+  position: relative;
+}
+.map-wrapper iframe {
+  width: 100%;
+  height: 500px;
+  border: none;
+  display: block;
+  filter: grayscale(0.3) sepia(0.2);
+  opacity: 0.9;
+}
+.map-overlay-info {
+  position: absolute;
+  top: 30px; left: 30px;
+  background: rgba(14,12,10,0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(201,169,110,0.2);
+  padding: 2rem;
+  max-width: 280px;
+}
+.map-overlay-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+}
+.map-overlay-addr {
+  font-size: 0.8rem;
+  color: rgba(250,247,242,0.7);
+  line-height: 1.7;
+  margin-bottom: 1rem;
+}
+.map-overlay-link {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  text-transform: uppercase;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: gap 0.3s;
+}
+.map-overlay-link:hover { gap: 10px; }
+
+/* ═══════════════════════════════
+   FOOTER
+═══════════════════════════════ */
+footer {
+  background: var(--dark);
+  padding: 60px 5% 30px;
+  border-top: 1px solid rgba(201,169,110,0.1);
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+.footer-brand .nav-logo { display: block; margin-bottom: 1rem; }
+.footer-brand p {
+  font-size: 0.8rem;
+  color: rgba(250,247,242,0.4);
+  line-height: 1.7;
+}
+.footer-col-title {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 1.2rem;
+}
+.footer-col a {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(250,247,242,0.5);
+  text-decoration: none;
+  margin-bottom: 0.6rem;
+  transition: color 0.3s;
+}
+.footer-col a:hover { color: var(--gold); }
+.footer-bottom {
+  padding-top: 2rem;
+  border-top: 1px solid rgba(201,169,110,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.footer-bottom p {
+  font-size: 0.7rem;
+  color: rgba(250,247,242,0.25);
+}
+
+/* ═══════════════════════════════
+   FLOATING BOOKING BTN
+═══════════════════════════════ */
+.float-book {
+  position: fixed;
+  bottom: 30px; right: 30px;
+  z-index: 500;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.4s, transform 0.4s;
+  pointer-events: none;
+}
+.float-book.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.float-book a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+  color: var(--dark);
+  padding: 14px 24px;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+  font-family: 'Jost', sans-serif;
+  box-shadow: 0 8px 30px rgba(201,169,110,0.4);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.float-book a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 40px rgba(201,169,110,0.5);
+}
+.float-book-dot {
+  width: 8px; height: 8px;
+  background: var(--dark);
+  border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform: scale(1); }
+  50% { opacity:0.5; transform: scale(0.7); }
+}
+
+/* ═══════════════════════════════
+   MOBILE NAV
+═══════════════════════════════ */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  background: rgba(14,12,10,0.97);
+  backdrop-filter: blur(30px);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  transform: translateX(100%);
+  transition: transform 0.5s cubic-bezier(0.76,0,0.24,1);
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu a {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  color: var(--cream);
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  transition: color 0.3s;
+}
+.mobile-menu a:hover { color: var(--gold); }
+.mobile-close {
+  position: absolute;
+  top: 24px; right: 5%;
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-size: 1.5rem;
+  cursor: none;
+}
+
+/* ═══════════════════════════════
+   RESPONSIVE
+═══════════════════════════════ */
+@media (max-width: 1024px) {
+  .benefits-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  section { padding: 80px 5%; }
+  .nav-links, .nav-book-btn { display: none; }
+  .hamburger { display: flex; }
+  .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+  .about-inner .about-visual { order: -1; }
+  .benefits-grid { grid-template-columns: 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .reviews-grid { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; }
+  .hero-title { font-size: clamp(2.5rem, 10vw, 4rem); }
+  .map-overlay-info { position: static; max-width: 100%; margin: 0; border: none; border-top: 1px solid rgba(201,169,110,0.2); }
+  .map-wrapper { display: flex; flex-direction: column; }
+  .map-wrapper iframe { order: -1; height: 350px; }
+  .about-stats { grid-template-columns: repeat(3,1fr); }
+  .services-header { flex-direction: column; align-items: flex-start; }
+  cursor { display: none; }
+  .cursor, .cursor-ring { display: none; }
+  body { cursor: auto; }
+  * { cursor: auto !important; }
+  .lang-switcher { display: none; }
+}
+
+@media (max-width: 480px) {
+  .hero-cta-group { flex-direction: column; align-items: center; }
+  .booking-hours { gap: 1.5rem; }
+  .about-stats { gap: 0.5rem; }
+  .float-book { bottom: 20px; right: 20px; }
+  .float-book a { padding: 12px 18px; font-size: 0.6rem; }
+}
+
+/* i18n hidden */
+[data-lang] { display: none; }
+[data-lang].active { display: block; }
+[data-lang-inline] { display: none; }
+[data-lang-inline].active { display: inline; }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-bg-lines">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="loader-logo">
+    <div class="loader-line-top"></div>
+    <div class="loader-title">STUDIO NIKA</div>
+    <div class="loader-sub">Beauty & Head Spa · Praha</div>
+    <div class="loader-line-bottom"></div>
+  </div>
+  <div class="loader-counter" id="loaderCounter">0%</div>
+  <div class="loader-progress"></div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#about" onclick="closeMobileMenu()"><span data-lang="cs" class="active">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span></a>
+  <a href="#benefits" onclick="closeMobileMenu()"><span data-lang="cs" class="active">Výhody</span><span data-lang="en">Benefits</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span></a>
+  <a href="#services" onclick="closeMobileMenu()"><span data-lang="cs" class="active">Služby</span><span data-lang="en">Services</span><span data-lang="de">Leistungen</span><span data-lang="ru">Услуги</span></a>
+  <a href="#booking" onclick="closeMobileMenu()"><span data-lang="cs" class="active">Rezervace</span><span data-lang="en">Book</span><span data-lang="de">Buchen</span><span data-lang="ru">Запись</span></a>
+  <a href="#map-section" onclick="closeMobileMenu()"><span data-lang="cs" class="active">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#hero" class="nav-logo">STUDIO NIKA</a>
+  <ul class="nav-links">
+    <li><a href="#about"><span data-lang="cs" class="active">O nás</span><span data-lang="en">About</span><span data-lang="de">Über uns</span><span data-lang="ru">О нас</span></a></li>
+    <li><a href="#benefits"><span data-lang="cs" class="active">Výhody</span><span data-lang="en">Benefits</span><span data-lang="de">Vorteile</span><span data-lang="ru">Преимущества</span></a></li>
+    <li><a href="#services"><span data-lang="cs" class="active">Služby</span><span data-lang="en">Services</span><span data-lang="de">Leistungen</span><span data-lang="ru">Услуги</span></a></li>
+    <li><a href="#map-section"><span data-lang="cs" class="active">Kontakt</span><span data-lang="en">Contact</span><span data-lang="de">Kontakt</span><span data-lang="ru">Контакт</span></a></li>
+  </ul>
+  <div class="lang-switcher">
+    <button class="lang-btn active" onclick="setLang('cs')">CS</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('de')">DE</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+  </div>
+  <button class="nav-book-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">
+    <span data-lang="cs" class="active">Rezervovat</span><span data-lang="en">Book Now</span><span data-lang="de">Buchen</span><span data-lang="ru">Записаться</span>
+  </button>
+  <div class="hamburger" id="hamburger" onclick="openMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">
+      <span data-lang="cs" class="active">Nehtové studio & Head Spa · Praha 3</span>
+      <span data-lang="en">Nail Studio & Head Spa · Prague 3</span>
+      <span data-lang="de">Nagelstudio & Head Spa · Prag 3</span>
+      <span data-lang="ru">Ногтевая студия & Head Spa · Прага 3</span>
+    </p>
+    <h1 class="hero-title">
+      Studio<br><em>Nika</em>
+    </h1>
+    <div class="hero-divider">
+      <div class="hero-divider-line"></div>
+      <div class="hero-divider-diamond"></div>
+      <div class="hero-divider-line"></div>
+    </div>
+    <p class="hero-desc">
+      <span data-lang="cs" class="active">Prostor, kde se každá žena cítí krásná, sebevědomá a hýčkaná. Profesionální péče s duší.</span>
+      <span data-lang="en">A space where every woman feels beautiful, confident and pampered. Professional care with soul.</span>
+      <span data-lang="de">Ein Ort, wo sich jede Frau schön, selbstbewusst und verwöhnt fühlt. Professionelle Pflege mit Seele.</span>
+      <span data-lang="ru">Пространство, где каждая женщина чувствует себя красивой и ухоженной. Профессиональный уход с душой.</span>
+    </p>
+    <div class="hero-cta-group">
+      <a href="#booking" class="btn-primary">
+        <span data-lang="cs" class="active">Rezervovat termín</span>
+        <span data-lang="en">Book Appointment</span>
+        <span data-lang="de">Termin buchen</span>
+        <span data-lang="ru">Записаться</span>
+      </a>
+      <a href="#services" class="btn-secondary">
+        <span data-lang="cs" class="active">Naše služby</span>
+        <span data-lang="en">Our Services</span>
+        <span data-lang="de">Unsere Leistungen</span>
+        <span data-lang="ru">Наши услуги</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <span data-lang="cs" class="active">Scroll</span>
+    <span data-lang="en">Scroll</span>
+    <span data-lang="de">Scroll</span>
+    <span data-lang="ru">Прокрутите</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">Manikúra <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Pedikúra <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Head Spa <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Gel lak <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Nail Art <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Řasy <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Obočí <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Manikúra <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Pedikúra <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Head Spa <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Gel lak <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Nail Art <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Řasy <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Obočí <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-bg-text">NIKA</div>
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <div class="about-frame">
+        <div class="about-img-placeholder">
+          <span class="about-img-icon">💅</span>
+        </div>
+      </div>
+      <div class="about-badge">
+        <div class="about-badge-num">5★</div>
+        <div class="about-badge-text">Google Reviews</div>
+      </div>
+    </div>
+    <div class="about-text reveal" style="transition-delay:0.2s">
+      <p class="section-label">
+        <span data-lang="cs" class="active">O nás</span>
+        <span data-lang="en">About Us</span>
+        <span data-lang="de">Über uns</span>
+        <span data-lang="ru">О нас</span>
+      </p>
+      <h2 class="section-title">
+        <span data-lang="cs" class="active">Krása<br>začíná <em>zde</em></span>
+        <span data-lang="en">Beauty<br>begins <em>here</em></span>
+        <span data-lang="de">Schönheit<br>beginnt <em>hier</em></span>
+        <span data-lang="ru">Красота<br>начинается <em>здесь</em></span>
+      </h2>
+      <p>
+        <span data-lang="cs" class="active">Studio Nika je útulný beauty salon nacházející se na adrese Kolínská 19, Praha 3. Naše studio se specializuje na péči o nehty, vlasy a celkový vzhled — vše s důrazem na preciznost, hygienu a individuální přístup.</span>
+        <span data-lang="en">Studio Nika is a cozy beauty salon located at Kolínská 19, Prague 3. We specialize in nail care, hair treatments and overall beauty — all with emphasis on precision, hygiene and a personal approach.</span>
+        <span data-lang="de">Studio Nika ist ein gemütlicher Beauty-Salon in der Kolínská 19, Prag 3. Wir sind spezialisiert auf Nagelpflege, Haarbehandlungen und Gesamtschönheit — alles mit Fokus auf Präzision, Hygiene und persönlicher Betreuung.</span>
+        <span data-lang="ru">Studio Nika — уютный beauty-салон по адресу Kolínská 19, Praha 3. Мы специализируемся на уходе за ногтями, волосами и общим внешним видом — всё с акцентом на точность, гигиену и индивидуальный подход.</span>
+      </p>
+      <p>
+        <span data-lang="cs" class="active">Každá klientka je pro nás jedinečná. Pracujeme výhradně s prémiovými materiály a sledujeme nejnovější světové trendy, abychom vám nabídli to nejlepší.</span>
+        <span data-lang="en">Every client is unique to us. We work exclusively with premium materials and follow the latest global trends to offer you the very best.</span>
+        <span data-lang="de">Jede Kundin ist einzigartig für uns. Wir arbeiten ausschließlich mit Premium-Materialien und folgen den neuesten globalen Trends, um Ihnen das Beste zu bieten.</span>
+        <span data-lang="ru">Каждая клиентка для нас уникальна. Мы работаем исключительно с премиальными материалами и следим за последними мировыми трендами.</span>
+      </p>
+      <div class="about-stats">
+        <div class="stat-item">
+          <div class="stat-num">500+</div>
+          <div class="stat-label">
+            <span data-lang="cs" class="active">Spokojených klientek</span>
+            <span data-lang="en">Happy clients</span>
+            <span data-lang="de">Zufriedene Kunden</span>
+            <span data-lang="ru">Довольных клиентов</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5★</div>
+          <div class="stat-label">
+            <span data-lang="cs" class="active">Průměrné hodnocení</span>
+            <span data-lang="en">Avg rating</span>
+            <span data-lang="de">Durchschnittsbewertung</span>
+            <span data-lang="ru">Средняя оценка</span>
+          </div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3+</div>
+          <div class="stat-label">
+            <span data-lang="cs" class="active">Roky zkušeností</span>
+            <span data-lang="en">Years exp.</span>
+            <span data-lang="de">Jahre Erfahrung</span>
+            <span data-lang="ru">Лет опыта</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section id="benefits">
+  <div class="benefits-inner">
+    <div class="benefits-header reveal">
+      <p class="section-label">
+        <span data-lang="cs" class="active">Proč si vybrat nás</span>
+        <span data-lang="en">Why choose us</span>
+        <span data-lang="de">Warum uns wählen</span>
+        <span data-lang="ru">Почему мы</span>
+      </p>
+      <h2 class="section-title">
+        <span data-lang="cs" class="active">Naše <em>výhody</em></span>
+        <span data-lang="en">Our <em>benefits</em></span>
+        <span data-lang="de">Unsere <em>Vorteile</em></span>
+        <span data-lang="ru">Наши <em>преимущества</em></span>
+      </h2>
+    </div>
+    <div class="benefits-grid">
+      <div class="benefit-card reveal" style="transition-delay:0.1s">
+        <span class="benefit-num">01</span>
+        <span class="benefit-icon">✨</span>
+        <h3 class="benefit-title">
+          <span data-lang="cs" class="active">Prémiové materiály</span>
+          <span data-lang="en">Premium materials</span>
+          <span data-lang="de">Premium-Materialien</span>
+          <span data-lang="ru">Премиум материалы</span>
+        </h3>
+        <p class="benefit-desc">
+          <span data-lang="cs" class="active">Pracujeme pouze s certifikovanými a prémiovými produkty, které jsou šetrné k vašim nehtům a bezpečné pro vaše zdraví.</span>
+          <span data-lang="en">We only work with certified premium products that are gentle on your nails and safe for your health.</span>
+          <span data-lang="de">Wir arbeiten nur mit zertifizierten Premium-Produkten, die sanft zu Ihren Nägeln und sicher für Ihre Gesundheit sind.</span>
+          <span data-lang="ru">Мы работаем только с сертифицированными премиальными продуктами, безопасными для ваших ногтей и здоровья.</span>
+        </p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.2s">
+        <span class="benefit-num">02</span>
+        <span class="benefit-icon">🧼</span>
+        <h3 class="benefit-title">
+          <span data-lang="cs" class="active">Dokonalá hygiena</span>
+          <span data-lang="en">Perfect hygiene</span>
+          <span data-lang="de">Perfekte Hygiene</span>
+          <span data-lang="ru">Идеальная гигиена</span>
+        </h3>
+        <p class="benefit-desc">
+          <span data-lang="cs" class="active">Veškeré nástroje procházejí třístupňovou sterilizací. Váš komfort a bezpečnost jsou naší prioritou číslo jedna.</span>
+          <span data-lang="en">All tools undergo a three-step sterilization process. Your comfort and safety are our top priority.</span>
+          <span data-lang="de">Alle Werkzeuge durchlaufen eine dreistufige Sterilisation. Ihr Komfort und Ihre Sicherheit haben höchste Priorität.</span>
+          <span data-lang="ru">Все инструменты проходят трёхступенчатую стерилизацию. Ваша безопасность — наш главный приоритет.</span>
+        </p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.3s">
+        <span class="benefit-num">03</span>
+        <span class="benefit-icon">👑</span>
+        <h3 class="benefit-title">
+          <span data-lang="cs" class="active">Individuální přístup</span>
+          <span data-lang="en">Personal approach</span>
+          <span data-lang="de">Persönlicher Ansatz</span>
+          <span data-lang="ru">Индивидуальный подход</span>
+        </h3>
+        <p class="benefit-desc">
+          <span data-lang="cs" class="active">Každá klientka dostává plnou pozornost a péči přizpůsobenou jejím potřebám. Jste u nás vždy v centru pozornosti.</span>
+          <span data-lang="en">Each client receives full attention and care tailored to their needs. You are always the center of our attention.</span>
+          <span data-lang="de">Jede Kundin erhält volle Aufmerksamkeit und individuell angepasste Pflege. Sie stehen immer im Mittelpunkt.</span>
+          <span data-lang="ru">Каждая клиентка получает полное внимание и индивидуально подобранный уход. Вы всегда в центре нашего внимания.</span>
+        </p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.4s">
+        <span class="benefit-num">04</span>
+        <span class="benefit-icon">📍</span>
+        <h3 class="benefit-title">
+          <span data-lang="cs" class="active">Výborná poloha</span>
+          <span data-lang="en">Great location</span>
+          <span data-lang="de">Beste Lage</span>
+          <span data-lang="ru">Отличное расположение</span>
+        </h3>
+        <p class="benefit-desc">
+          <span data-lang="cs" class="active">Nacházíme se na Kolínské 19, Praha 3 — snadno dostupné MHD, v klidné čtvrti s přátelskou atmosférou.</span>
+          <span data-lang="en">Located at Kolínská 19, Prague 3 — easily accessible by public transport, in a quiet neighborhood with a friendly atmosphere.</span>
+          <span data-lang="de">Kolínská 19, Prag 3 — gut mit öffentlichen Verkehrsmitteln erreichbar, in einem ruhigen Viertel mit freundlicher Atmosphäre.</span>
+          <span data-lang="ru">Kolínská 19, Praha 3 — удобно добраться на общественном транспорте, в тихом районе с дружелюбной атмосферой.</span>
+        </p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.5s">
+        <span class="benefit-num">05</span>
+        <span class="benefit-icon">🌿</span>
+        <h3 class="benefit-title">
+          <span data-lang="cs" class="active">Příjemná atmosféra</span>
+          <span data-lang="en">Pleasant atmosphere</span>
+          <span data-lang="de">Angenehme Atmosphäre</span>
+          <span data-lang="ru">Приятная атмосфера</span>
+        </h3>
+        <p class="benefit-desc">
+          <span data-lang="cs" class="active">Uvolněné prostředí salonu vás naladí na tu správnou vlnu. Relaxujte, odpočívejte a dopřejte si péči, jakou si zasloužíte.</span>
+          <span data-lang="en">The relaxed salon environment will put you in the right mood. Relax, rest and enjoy the care you deserve.</span>
+          <span data-lang="de">Die entspannte Salonatmosphäre stimmt Sie auf die richtige Wellenlänge. Entspannen Sie sich und genießen Sie die Pflege, die Sie verdienen.</span>
+          <span data-lang="ru">Расслабленная атмосфера салона настроит вас на нужную волну. Отдыхайте и наслаждайтесь уходом, которого вы заслуживаете.</span>
+        </p>
+      </div>
+      <div class="benefit-card reveal" style="transition-delay:0.6s">
+        <span class="benefit-num">06</span>
+        <span class="benefit-icon">⭐</span>
+        <h3 class="benefit-title">
+          <span data-lang="cs" class="active">Hodnocení 5 hvězd</span>
+          <span data-lang="en">5-star rating</span>
+          <span data-lang="de">5-Sterne-Bewertung</span>
+          <span data-lang="ru">Оценка 5 звёзд</span>
+        </h3>
+        <p class="benefit-desc">
+          <span data-lang="cs" class="active">Naše klientky nám důvěřují a opakovaně se vracejí. Perfektní hodnocení na Google je důkazem naší kvality.</span>
+          <span data-lang="en">Our clients trust us and come back repeatedly. Perfect Google rating is proof of our quality.</span>
+          <span data-lang="de">Unsere Kunden vertrauen uns und kommen immer wieder. Unsere perfekte Google-Bewertung beweist unsere Qualität.</span>
+          <span data-lang="ru">Наши клиентки доверяют нам и возвращаются снова и снова. Идеальный рейтинг на Google — доказательство нашего качества.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-inner">
+    <div class="services-header">
+      <div class="reveal">
+        <p class="section-label">
+          <span data-lang="cs" class="active">Co nabízíme</span>
+          <span data-lang="en">What we offer</span>
+          <span data-lang="de">Was wir anbieten</span>
+          <span data-lang="ru">Что мы предлагаем</span>
+        </p>
+        <h2 class="section-title">
+          <span data-lang="cs" class="active">Naše <em>služby</em></span>
+          <span data-lang="en">Our <em>services</em></span>
+          <span data-lang="de">Unsere <em>Leistungen</em></span>
+          <span data-lang="ru">Наши <em>услуги</em></span>
+        </h2>
+      </div>
+      <a href="#booking" class="btn-secondary reveal" style="transition-delay:0.2s; align-self:flex-end">
+        <span data-lang="cs" class="active">Rezervovat</span>
+        <span data-lang="en">Book now</span>
+        <span data-lang="de">Jetzt buchen</span>
+        <span data-lang="ru">Записаться</span>
+      </a>
+    </div>
+
+    <div class="services-grid">
+      <!-- Manicure -->
+      <div class="service-card reveal" style="transition-delay:0.1s">
+        <div class="service-card-bg"></div>
+        <div class="service-card-inner">
+          <span class="service-emoji">💅</span>
+          <div class="service-price">od 700 Kč</div>
+          <h3 class="service-name">
+            <span data-lang="cs" class="active">Manikúra</span>
+            <span data-lang="en">Manicure</span>
+            <span data-lang="de">Maniküre</span>
+            <span data-lang="ru">Маникюр</span>
+          </h3>
+          <p class="service-desc">
+            <span data-lang="cs" class="active">Profesionální péče o nehty na rukou. Tvarování, úprava nehtové kůžičky, lakování klasické i gel.</span>
+            <span data-lang="en">Professional hand nail care. Shaping, cuticle care, classic and gel polish.</span>
+            <span data-lang="de">Professionelle Handnagelpflege. Formen, Nagelhautpflege, klassischer und Gel-Lack.</span>
+            <span data-lang="ru">Профессиональный уход за ногтями рук. Форма, кутикула, классический и гель-лак.</span>
+          </p>
+          <div class="service-items">
+            <span class="service-tag">
+              <span data-lang="cs" class="active">Klasická</span>
+              <span data-lang="en">Classic</span>
+              <span data-lang="de">Klassisch</span>
+              <span data-lang="ru">Классический</span>
+            </span>
+            <span class="service-tag">Gel Lak</span>
+            <span class="service-tag">Shellac</span>
+            <span class="service-tag">Nail Art</span>
+          </div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Pedicure -->
+      <div class="service-card reveal" style="transition-delay:0.2s">
+        <div class="service-card-bg"></div>
+        <div class="service-card-inner">
+          <span class="service-emoji">🦶</span>
+          <div class="service-price">od 900 Kč</div>
+          <h3 class="service-name">
+            <span data-lang="cs" class="active">Pedikúra</span>
+            <span data-lang="en">Pedicure</span>
+            <span data-lang="de">Pediküre</span>
+            <span data-lang="ru">Педикюр</span>
+          </h3>
+          <p class="service-desc">
+            <span data-lang="cs" class="active">Komplexní péče o nohy a nehty. Odstraňování ztvrdlé kůže, masáž, lakování. Relax pro vaše unavené nožky.</span>
+            <span data-lang="en">Complete foot and nail care. Callus removal, massage, polish. Relaxation for tired feet.</span>
+            <span data-lang="de">Komplette Fuß- und Nagelpflege. Hornhautentfernung, Massage, Lack. Entspannung für müde Füße.</span>
+            <span data-lang="ru">Комплексный уход за ногами и ногтями. Удаление мозолей, массаж, лак. Релакс для уставших ног.</span>
+          </p>
+          <div class="service-items">
+            <span class="service-tag">
+              <span data-lang="cs" class="active">Klasická</span>
+              <span data-lang="en">Classic</span>
+              <span data-lang="de">Klassisch</span>
+              <span data-lang="ru">Классический</span>
+            </span>
+            <span class="service-tag">Gel Lak</span>
+            <span class="service-tag">
+              <span data-lang="cs" class="active">Zdravotní</span>
+              <span data-lang="en">Medical</span>
+              <span data-lang="de">Medizinisch</span>
+              <span data-lang="ru">Медицинский</span>
+            </span>
+          </div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Head Spa -->
+      <div class="service-card reveal" style="transition-delay:0.3s">
+        <div class="service-card-bg"></div>
+        <div class="service-card-inner">
+          <span class="service-emoji">🌊</span>
+          <div class="service-price">od 1 200 Kč</div>
+          <h3 class="service-name">Head Spa</h3>
+          <p class="service-desc">
+            <span data-lang="cs" class="active">Luxusní vlasová terapie kombinující mytí hlavy, masáž pokožky, bylinné procedury a hlubokou hydrataci vlasů.</span>
+            <span data-lang="en">Luxury hair therapy combining scalp washing, head massage, herbal treatments and deep hair hydration.</span>
+            <span data-lang="de">Luxuriöse Haartherapie, die Kopfhautwaschung, Kopfmassage, Kräuterbehandlungen und intensive Feuchtigkeitspflege kombiniert.</span>
+            <span data-lang="ru">Роскошная терапия для волос: мытьё головы, массаж кожи, травяные процедуры и глубокое увлажнение.</span>
+          </p>
+          <div class="service-items">
+            <span class="service-tag">Trichology</span>
+            <span class="service-tag">
+              <span data-lang="cs" class="active">Masáž</span>
+              <span data-lang="en">Massage</span>
+              <span data-lang="de">Massage</span>
+              <span data-lang="ru">Массаж</span>
+            </span>
+            <span class="service-tag">
+              <span data-lang="cs" class="active">Bylinné</span>
+              <span data-lang="en">Herbal</span>
+              <span data-lang="de">Kräuter</span>
+              <span data-lang="ru">Травяные</span>
+            </span>
+          </div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Eyelashes & Brows -->
+      <div class="service-card reveal" style="transition-delay:0.4s">
+        <div class="service-card-bg"></div>
+        <div class="service-card-inner">
+          <span class="service-emoji">👁️</span>
+          <div class="service-price">od 400 Kč</div>
+          <h3 class="service-name">
+            <span data-lang="cs" class="active">Řasy & Obočí</span>
+            <span data-lang="en">Lashes & Brows</span>
+            <span data-lang="de">Wimpern & Brauen</span>
+            <span data-lang="ru">Ресницы & Брови</span>
+          </h3>
+          <p class="service-desc">
+            <span data-lang="cs" class="active">Profesionální tvarování a barvení obočí, laminace a lifting řas. Zvýrazněte svůj přirozený pohled.</span>
+            <span data-lang="en">Professional eyebrow shaping and tinting, lash lamination and lifting. Enhance your natural look.</span>
+            <span data-lang="de">Professionelle Augenbrauenformung und -färbung, Wimpernlaminierung und -lifting. Betonen Sie Ihren natürlichen Look.</span>
+            <span data-lang="ru">Профессиональная коррекция и окрашивание бровей, ламинирование и лифтинг ресниц.</span>
+          </p>
+          <div class="service-items">
+            <span class="service-tag">
+              <span data-lang="cs" class="active">Tvarování</span>
+              <span data-lang="en">Shaping</span>
+              <span data-lang="de">Formen</span>
+              <span data-lang="ru">Коррекция</span>
+            </span>
+            <span class="service-tag">
+              <span data-lang="cs" class="active">Barvení</span>
+              <span data-lang="en">Tinting</span>
+              <span data-lang="de">Färben</span>
+              <span data-lang="ru">Окрашивание</span>
+            </span>
+            <span class="service-tag">Lamination</span>
+            <span class="service-tag">Lifting</span>
+          </div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="reviews-inner">
+    <div class="reviews-header reveal">
+      <p class="section-label">
+        <span data-lang="cs" class="active">Co říkají naše klientky</span>
+        <span data-lang="en">What our clients say</span>
+        <span data-lang="de">Was unsere Kundinnen sagen</span>
+        <span data-lang="ru">Отзывы наших клиенток</span>
+      </p>
+      <h2 class="section-title">
+        <span data-lang="cs" class="active"><em>Recenze</em></span>
+        <span data-lang="en"><em>Reviews</em></span>
+        <span data-lang="de"><em>Bewertungen</em></span>
+        <span data-lang="ru"><em>Отзывы</em></span>
+      </h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card reveal" style="transition-delay:0.1s">
+        <div class="review-quote">"</div>
+        <p class="review-text">
+          <span data-lang="cs" class="active">Naprosto perfektní! Nika je velmi precizní a pečlivá. Moje nehty jsou úžasné a já se vždy cítím jako královna. Určitě se vrátím!</span>
+          <span data-lang="en">Absolutely perfect! Nika is very precise and careful. My nails are amazing and I always feel like a queen. Will definitely return!</span>
+          <span data-lang="de">Absolut perfekt! Nika ist sehr präzise und sorgfältig. Meine Nägel sind wunderschön und ich fühle mich immer wie eine Königin.</span>
+          <span data-lang="ru">Абсолютно идеально! Ника очень точная и аккуратная. Мои ногти шикарные, я всегда чувствую себя королевой!</span>
+        </p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Tereza K.</div>
+        <div class="review-platform">Google Reviews</div>
+      </div>
+      <div class="review-card reveal" style="transition-delay:0.2s">
+        <div class="review-quote">"</div>
+        <p class="review-text">
+          <span data-lang="cs" class="active">Nejlepší Head Spa v Praze! Masáž hlavy byla naprosto kouzelná, odcházela jsem zcela relaxovaná. Krásné prostředí a příjemný personál.</span>
+          <span data-lang="en">Best Head Spa in Prague! The scalp massage was absolutely magical, I left completely relaxed. Beautiful environment and pleasant staff.</span>
+          <span data-lang="de">Bestes Head Spa in Prag! Die Kopfmassage war absolut zauberhaft, ich ging vollständig entspannt heraus. Schönes Ambiente und freundliches Personal.</span>
+          <span data-lang="ru">Лучший Head Spa в Праге! Массаж головы был волшебным, ушла полностью расслабленной. Красивая обстановка и приятный персонал.</span>
+        </p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Markéta S.</div>
+        <div class="review-platform">Google Reviews</div>
+      </div>
+      <div class="review-card reveal" style="transition-delay:0.3s">
+        <div class="review-quote">"</div>
+        <p class="review-text">
+          <span data-lang="cs" class="active">Jsem tady pravidelnou klientkou přes rok. Kvalita je vždy na nejvyšší úrovni, ceny rozumné a celková atmosféra skvělá. Vřele doporučuji!</span>
+          <span data-lang="en">I've been a regular client for over a year. Quality is always top-notch, prices reasonable and the overall atmosphere great. Highly recommend!</span>
+          <span data-lang="de">Ich bin seit über einem Jahr Stammkundin. Die Qualität ist immer erstklassig, die Preise angemessen und die Atmosphäre großartig. Sehr empfehlenswert!</span>
+          <span data-lang="ru">Я постоянная клиентка уже больше года. Качество всегда на высшем уровне, цены разумные, атмосфера отличная. Очень рекомендую!</span>
+        </p>
+        <div class="review-stars">★★★★★</div>
+        <div class="review-author">Jana M.</div>
+        <div class="review-platform">Google Reviews</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="booking-orb"></div>
+  <div class="booking-inner">
+    <div class="booking-line"></div>
+    <p class="section-label reveal">
+      <span data-lang="cs" class="active">Rezervace & Kontakt</span>
+      <span data-lang="en">Booking & Contact</span>
+      <span data-lang="de">Buchung & Kontakt</span>
+      <span data-lang="ru">Запись & Контакт</span>
+    </p>
+    <h2 class="section-title reveal" style="transition-delay:0.1s">
+      <span data-lang="cs" class="active">Rezervujte si<br><em>svůj termín</em></span>
+      <span data-lang="en">Book your<br><em>appointment</em></span>
+      <span data-lang="de">Buchen Sie Ihren<br><em>Termin</em></span>
+      <span data-lang="ru">Запишитесь<br><em>на приём</em></span>
+    </h2>
+    <p class="reveal" style="color:rgba(250,247,242,0.5);font-size:0.9rem;margin-bottom:1rem;transition-delay:0.2s">
+      <span data-lang="cs" class="active">Volejte nebo pište — rádi vám najdeme vhodný čas</span>
+      <span data-lang="en">Call or write — we'll find a suitable time for you</span>
+      <span data-lang="de">Rufen Sie an oder schreiben Sie — wir finden einen passenden Termin für Sie</span>
+      <span data-lang="ru">Звоните или пишите — мы подберём для вас удобное время</span>
+    </p>
+    <a href="tel:+420773218920" class="booking-phone reveal" style="transition-delay:0.3s">+420 773 218 920</a>
+    <a href="mailto:headspabynikapraha@seznam.cz" class="booking-email reveal" style="transition-delay:0.4s">headspabynikapraha@seznam.cz</a>
+    <a href="#booking" class="btn-primary reveal" style="transition-delay:0.5s">
+      <span data-lang="cs" class="active">Napsat zprávu</span>
+      <span data-lang="en">Send a message</span>
+      <span data-lang="de">Nachricht senden</span>
+      <span data-lang="ru">Написать сообщение</span>
+    </a>
+    <div class="booking-hours reveal" style="transition-delay:0.6s">
+      <div class="booking-hour-item">
+        <div class="booking-hour-day">
+          <span data-lang="cs" class="active">Po – Pá</span>
+          <span data-lang="en">Mon – Fri</span>
+          <span data-lang="de">Mo – Fr</span>
+          <span data-lang="ru">Пн – Пт</span>
+        </div>
+        <div class="booking-hour-time">9:00 – 19:00</div>
+      </div>
+      <div class="booking-hour-item">
+        <div class="booking-hour-day">
+          <span data-lang="cs" class="active">Sobota</span>
+          <span data-lang="en">Saturday</span>
+          <span data-lang="de">Samstag</span>
+          <span data-lang="ru">Суббота</span>
+        </div>
+        <div class="booking-hour-time">9:00 – 16:00</div>
+      </div>
+      <div class="booking-hour-item">
+        <div class="booking-hour-day">
+          <span data-lang="cs" class="active">Neděle</span>
+          <span data-lang="en">Sunday</span>
+          <span data-lang="de">Sonntag</span>
+          <span data-lang="ru">Воскресенье</span>
+        </div>
+        <div class="booking-hour-time">
+          <span data-lang="cs" class="active">Zavřeno</span>
+          <span data-lang="en">Closed</span>
+          <span data-lang="de">Geschlossen</span>
+          <span data-lang="ru">Закрыто</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<div id="map-section">
+  <div class="map-header reveal">
+    <p class="section-label">
+      <span data-lang="cs" class="active">Kde nás najdete</span>
+      <span data-lang="en">Where to find us</span>
+      <span data-lang="de">Wo Sie uns finden</span>
+      <span data-lang="ru">Как нас найти</span>
+    </p>
+    <h2 class="section-title">
+      <span data-lang="cs" class="active"><em>Kolínská 19</em>, Praha 3</span>
+      <span data-lang="en"><em>Kolínská 19</em>, Prague 3</span>
+      <span data-lang="de"><em>Kolínská 19</em>, Prag 3</span>
+      <span data-lang="ru"><em>Kolínská 19</em>, Praha 3</span>
+    </h2>
+  </div>
+  <div class="map-wrapper">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2560.4!2d14.4344!3d50.099431!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470b94c7c30bb52f%3A0x73beffaaf6a62f83!2sStudio%20Nika!5e0!3m2!1scs!2scz!4v1699000000000"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="Studio Nika Map">
+    </iframe>
+    <div class="map-overlay-info">
+      <div class="map-overlay-title">Studio Nika</div>
+      <div class="map-overlay-addr">
+        Kolínská 19<br>
+        Praha 3<br>
+        <br>
+        📞 +420 773 218 920<br>
+        ✉ headspabynikapraha@seznam.cz
+      </div>
+      <a href="https://maps.google.com/?q=Studio+Nika+Kolínská+19+Praha" target="_blank" class="map-overlay-link">
+        <span data-lang="cs" class="active">Otevřít v Mapách</span>
+        <span data-lang="en">Open in Maps</span>
+        <span data-lang="de">In Karten öffnen</span>
+        <span data-lang="ru">Открыть на картах</span>
+        →
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#hero" class="nav-logo">STUDIO NIKA</a>
+      <p>
+        <span data-lang="cs" class="active">Beauty salon & Head Spa v srdci Prahy 3. Profesionální péče, prémiové materiály a nezapomenutelný zážitek.</span>
+        <span data-lang="en">Beauty salon & Head Spa in the heart of Prague 3. Professional care, premium materials and an unforgettable experience.</span>
+        <span data-lang="de">Beauty Salon & Head Spa im Herzen von Prag 3. Professionelle Pflege, Premium-Materialien und ein unvergessliches Erlebnis.</span>
+        <span data-lang="ru">Beauty-салон & Head Spa в самом сердце Праги 3. Профессиональный уход, премиальные материалы и незабываемые впечатления.</span>
+      </p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">
+        <span data-lang="cs" class="active">Služby</span>
+        <span data-lang="en">Services</span>
+        <span data-lang="de">Leistungen</span>
+        <span data-lang="ru">Услуги</span>
+      </div>
+      <a href="#services">
+        <span data-lang="cs" class="active">Manikúra</span>
+        <span data-lang="en">Manicure</span>
+        <span data-lang="de">Maniküre</span>
+        <span data-lang="ru">Маникюр</span>
+      </a>
+      <a href="#services">
+        <span data-lang="cs" class="active">Pedikúra</span>
+        <span data-lang="en">Pedicure</span>
+        <span data-lang="de">Pediküre</span>
+        <span data-lang="ru">Педикюр</span>
+      </a>
+      <a href="#services">Head Spa</a>
+      <a href="#services">
+        <span data-lang="cs" class="active">Řasy & Obočí</span>
+        <span data-lang="en">Lashes & Brows</span>
+        <span data-lang="de">Wimpern & Brauen</span>
+        <span data-lang="ru">Ресницы & Брови</span>
+      </a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">
+        <span data-lang="cs" class="active">Kontakt</span>
+        <span data-lang="en">Contact</span>
+        <span data-lang="de">Kontakt</span>
+        <span data-lang="ru">Контакт</span>
+      </div>
+      <a href="tel:+420773218920">+420 773 218 920</a>
+      <a href="mailto:headspabynikapraha@seznam.cz">headspabynikapraha@seznam.cz</a>
+      <a href="https://maps.google.com/?q=Kolínská+19+Praha+3" target="_blank">Kolínská 19, Praha 3</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">
+        <span data-lang="cs" class="active">Jazyk</span>
+        <span data-lang="en">Language</span>
+        <span data-lang="de">Sprache</span>
+        <span data-lang="ru">Язык</span>
+      </div>
+      <a href="#" onclick="setLang('cs');return false;">Čeština</a>
+      <a href="#" onclick="setLang('en');return false;">English</a>
+      <a href="#" onclick="setLang('de');return false;">Deutsch</a>
+      <a href="#" onclick="setLang('ru');return false;">Русский</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Studio Nika · Kolínská 19, Praha 3</p>
+    <p>
+      <span data-lang="cs" class="active">Vytvořeno s ❤ pro Niku</span>
+      <span data-lang="en">Made with ❤ for Nika</span>
+      <span data-lang="de">Mit ❤ für Nika erstellt</span>
+      <span data-lang="ru">Создано с ❤ для Ники</span>
+    </p>
+  </div>
+</footer>
+
+<!-- FLOATING BOOK -->
+<div class="float-book" id="floatBook">
+  <a href="#booking">
+    <div class="float-book-dot"></div>
+    <span data-lang="cs" class="active">Rezervovat</span>
+    <span data-lang="en">Book</span>
+    <span data-lang="de">Buchen</span>
+    <span data-lang="ru">Записаться</span>
+  </a>
+</div>
+
+<script>
+// ─── LOADER ───
+let count = 0;
+const counterEl = document.getElementById('loaderCounter');
+const loaderEl = document.getElementById('loader');
+const interval = setInterval(() => {
+  count += Math.floor(Math.random() * 12) + 3;
+  if (count >= 100) {
+    count = 100;
+    clearInterval(interval);
+    setTimeout(() => {
+      loaderEl.classList.add('hide');
+      setTimeout(() => loaderEl.style.display = 'none', 1000);
+    }, 300);
+  }
+  counterEl.textContent = count + '%';
+}, 80);
+
+// ─── CURSOR ───
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animCursor() {
+  if (cursor) { cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; }
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  if (cursorRing) { cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px'; }
+  requestAnimationFrame(animCursor);
+}
+animCursor();
+
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => cursorRing && (cursorRing.style.width = '60px', cursorRing.style.height = '60px', cursorRing.style.borderColor = 'rgba(201,169,110,0.8)'));
+  el.addEventListener('mouseleave', () => cursorRing && (cursorRing.style.width = '36px', cursorRing.style.height = '36px', cursorRing.style.borderColor = 'rgba(201,169,110,0.5)'));
+});
+
+// ─── PARTICLES ───
+function createParticles() {
+  const container = document.getElementById('heroParticles');
+  if (!container) return;
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 3 + 1;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*15+10}s;
+      animation-delay:${Math.random()*10}s;
+      opacity:0;
+    `;
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+// ─── SCROLL REVEAL ───
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── NAV SCROLL ───
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  if (window.scrollY > 60) nav.classList.add('scrolled');
+  else nav.classList.remove('scrolled');
+  const fb = document.getElementById('floatBook');
+  if (window.scrollY > 400) fb.classList.add('show');
+  else fb.classList.remove('show');
+});
+
+// ─── MOBILE MENU ───
+function openMobileMenu() {
+  document.getElementById('mobileMenu').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('mobileClose').addEventListener('click', closeMobileMenu);
+
+// ─── LANGUAGE ───
+let currentLang = 'cs';
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[data-lang]').forEach(el => {
+    el.classList.toggle('active', el.dataset.lang === lang);
+  });
+  document.querySelectorAll('[data-lang-inline]').forEach(el => {
+    el.classList.toggle('active', el.dataset.langInline === lang);
+  });
+  document.querySelectorAll('.lang-btn').forEach((btn, i) => {
+    const langs = ['cs','en','de','ru'];
+    btn.classList.toggle('active', langs[i] === lang);
+  });
+  document.documentElement.lang = lang;
+}
+
+// Force all [data-lang] to show only active initially
+document.querySelectorAll('[data-lang]').forEach(el => {
+  el.classList.toggle('active', el.dataset.lang === 'cs');
+});
+</script>
+</body>
+</html>
